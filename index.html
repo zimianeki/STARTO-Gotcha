@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#29264f">
+<title>STARTO FAN GACHA</title>
+<style>
+:root{--ink:#29264f;--pink:#ffe4f1;--lav:#eee8ff;--blue:#e3f3ff;--gold:#ffe7ad}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:#29264f;background:linear-gradient(145deg,#fff0f7,#f0edff 55%,#eaf7ff);min-height:100vh}
+main{max-width:760px;margin:auto;padding:18px 14px 42px}
+.hero{background:linear-gradient(135deg,#29264f,#56518b);color:white;border-radius:24px;padding:24px 18px;text-align:center;box-shadow:0 10px 28px #37305b25}
+.hero h1{font-size:clamp(25px,6vw,38px);margin:2px 0 4px;letter-spacing:.06em}
+.hero p{margin:0;color:#eee7ff;font-size:12px;letter-spacing:.12em}
+.stats{display:flex;gap:10px;margin-top:18px}
+.stat{flex:1;background:#ffffff20;border:1px solid #ffffff30;border-radius:14px;padding:10px}
+.stat small{display:block;color:#e6e0ff}.stat b{font-size:25px}
+nav{display:flex;gap:8px;margin:16px 0}
+nav button{flex:1}
+button,select{font:inherit;border:0;border-radius:13px;padding:12px 13px}
+button{background:#514a83;color:white;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #39345f}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #39345f}
+button.secondary{background:white;color:#514a83;border:1px solid #dcd5f3;box-shadow:0 2px 0 #dcd5f3}
+button.active{background:#29264f;color:white}
+select{width:100%;background:white;border:1px solid #ded8f1;color:#29264f}
+.panel{background:#ffffffd9;border:1px solid #e8e1f6;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 6px 20px #40336a0c}
+h2{font-size:19px;margin:0 0 12px}
+.banner{border-radius:17px;padding:24px 12px;text-align:center;background:radial-gradient(circle at 25% 20%,#fff 0 2px,transparent 3px),linear-gradient(135deg,#d9caff,#fbd7ec,#d5efff);background-size:36px 36px,auto}
+.banner strong{display:block;font-size:23px}.banner span{font-size:12px;color:#514a83}
+.draws{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.draws button{padding:13px 5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card{border:1px solid #e5def2;background:white;border-radius:15px;padding:12px;min-width:0}
+.card .member{font-size:17px;font-weight:800;overflow-wrap:anywhere}
+.card .group{font-size:11px;color:#77718f;margin-top:4px}
+.rarity{display:inline-block;font-size:11px;font-weight:900;padding:4px 9px;border-radius:99px;margin-bottom:9px;background:#eeeaf7;color:#615b7d}
+.UR{background:#f1ddff;color:#853eb1}.SSR{background:#fff0c9;color:#9b6a00}.SR{background:#dff2ff;color:#236e9d}.R{background:#e5f5e9;color:#39794c}
+.empty{text-align:center;color:#77718f;padding:24px 8px}
+.muted{font-size:12px;color:#77718f;line-height:1.7}
+.rate-row{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border:1px solid #e8e1f6;border-radius:12px;margin:8px 0;background:white}
+.result-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+footer{text-align:center;font-size:11px;color:#77718f;line-height:1.7;padding:16px 6px}
+.hidden{display:none!important}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <p>♡ FAN-MADE COLLECTION GAME ♡</p>
+    <h1>✧ STARTO GACHA ✧</h1>
+    <div>IDOL COLLECTION</div>
+    <div class="stats">
+      <div class="stat"><small>累計ガチャ</small><b id="total">0</b></div>
+      <div class="stat"><small>コレクション</small><b id="owned">0</b></div>
+    </div>
+  </header>
+  <nav>
+    <button class="active" data-tab="gacha">ガチャ</button>
+    <button class="secondary" data-tab="collection">図鑑</button>
+    <button class="secondary" data-tab="rates">レア度</button>
+  </nav>
+
+  <section id="gacha">
+    <div class="panel">
+      <h2>🎀 ガチャを選ぶ</h2>
+      <select id="groupSelect" aria-label="グループを選択"></select>
+    </div>
+    <div class="panel">
+      <div class="banner"><strong id="bannerTitle">🌈 全グループ合同ガチャ</strong><span>お気に入りのメンバーを集めよう♡</span></div>
+      <div class="draws">
+        <button data-draw="1">1回引く</button>
+        <button data-draw="10">10連</button>
+        <button data-draw="100">100連</button>
+      </div>
+      <p class="muted">無料で遊べるファンメイドのガチャです。結果はこのブラウザに保存されます。</p>
+    </div>
+    <div class="panel" id="resultPanel">
+      <div class="result-head"><h2>🎉 ガチャ結果</h2><button class="secondary" id="clearResult">閉じる</button></div>
+      <div id="results" class="empty">ガチャを引くとここに結果が表示されるよ！</div>
+    </div>
+  </section>
+
+  <section id="collection" class="hidden">
+    <div class="panel">
+      <div class="result-head"><h2>📖 メンバー図鑑</h2><button class="secondary" id="reset">データ初期化</button></div>
+      <p class="muted">獲得したカードがすべて保存されます。同じメンバーが出た場合も記録されます。</p>
+      <div id="collectionList" class="empty">まだカードがないよ！ガチャを引いて集めよう♡</div>
+    </div>
+  </section>
+
+  <section id="rates" class="hidden">
+    <div class="panel">
+      <h2>⭐ レアリティ・排出率</h2>
+      <div class="rate-row"><b>UR</b><b>3%</b></div>
+      <div class="rate-row"><b>SSR</b><b>9%</b></div>
+      <div class="rate-row"><b>SR</b><b>18%</b></div>
+      <div class="rate-row"><b>R</b><b>30%</b></div>
+      <div class="rate-row"><b>N</b><b>40%</b></div>
+      <p class="muted">排出率はゲーム内の独自設定です。</p>
+    </div>
+  </section>
+  <footer>※非公式のファンメイドゲームです。STARTO ENTERTAINMENTおよび各アーティストとは関係ありません。<br>メンバー・グループ情報は必要に応じて更新してください。</footer>
+</main>
+<script>
+const groups = [
+{name:"Hey! Say! JUMP",members:["山田涼介","知念侑李","中島裕翔","有岡大貴","伊野尾慧","八乙女光","薮宏太","髙木雄也"]},
+{name:"Snow Man",members:["岩本照","深澤辰哉","ラウール","渡辺翔太","向井康二","阿部亮平","目黒蓮","宮舘涼太","佐久間大介"]},
+{name:"SixTONES",members:["ジェシー","京本大我","松村北斗","髙地優吾","森本慎太郎","田中樹"]},
+{name:"なにわ男子",members:["西畑大吾","大西流星","道枝駿佑","高橋恭平","長尾謙杜","藤原丈一郎","大橋和也"]},
+{name:"King & Prince",members:["永瀬廉","髙橋海人"]},
+{name:"NEWS",members:["小山慶一郎","加藤シゲアキ","増田貴久"]},
+{name:"SUPER EIGHT",members:["横山裕","村上信五","丸山隆平","安田章大","大倉忠義"]},
+{name:"Travis Japan",members:["宮近海斗","中村海人","七五三掛龍也","川島如恵留","吉澤閑也","松田元太","松倉海斗"]},
+{name:"20th Century",members:["坂本昌行","長野博","井ノ原快彦"]},
+{name:"Kis-My-Ft2",members:["千賀健永","宮田俊哉","横尾渉","藤ヶ谷太輔","玉森裕太","二階堂高嗣"]},
+{name:"A.B.C-Z",members:["戸塚祥太","五関晃一","塚田僚一","橋本良亮"]},
+{name:"timelesz",members:["菊池風磨","佐藤勝利","松島聡","寺西拓人","原嘉孝","橋本将生","猪俣周杜","篠塚大輝"]},
+{name:"Aぇ! group",members:["正門良規","末澤誠也","小島健","佐野晶哉","草間リチャード敬太"]},
+{name:"ふぉ〜ゆ〜",members:["福田悠太","辰巳雄大","越岡裕貴","松崎祐介"]},
+{name:"KEY TO LIT",members:["井上瑞稀","中村嶺亜","佐々木大光","岩﨑大昇","猪狩蒼弥"]}
+];
+const rates=[["N",40],["R",30],["SR",18],["SSR",9],["UR",3]];
+const $=id=>document.getElementById(id);
+let selected="ALL", total=0, collection=[];
+try{total=Number(localStorage.getItem("starto_total")||0);collection=JSON.parse(localStorage.getItem("starto_collection")||"[]");if(!Array.isArray(collection))collection=[];}catch(e){collection=[];total=0;}
+const select=$("groupSelect");
+select.innerHTML='<option value="ALL">🌈 全グループ合同ガチャ</option>'+groups.map(g=>`<option value="${g.name}">${g.name}</option>`).join("");
+select.addEventListener("change",()=>{selected=select.value;$("bannerTitle").textContent=selected==="ALL"?"🌈 全グループ合同ガチャ":"💎 "+selected;});
+function save(){localStorage.setItem("starto_total",String(total));localStorage.setItem("starto_collection",JSON.stringify(collection));updateStats();}
+function updateStats(){$("total").textContent=total.toLocaleString("ja-JP");$("owned").textContent=collection.length.toLocaleString("ja-JP");}
+function pickRarity(){let n=Math.random()*100,s=0;for(const [name,w] of rates){s+=w;if(n<s)return name;}return "N";}
+function cardHTML(item){return `<article class="card"><span class="rarity ${item.rarity}">${item.rarity}</span><div class="member">${escapeHTML(item.member)}</div><div class="group">${escapeHTML(item.group)}</div></article>`;}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function draw(n){
+ const pool=(selected==="ALL"?groups:groups.filter(g=>g.name===selected)).flatMap(g=>g.members.map(member=>({member,group:g.name})));
+ if(!pool.length)return;
+ const fresh=Array.from({length:n},()=>({...pool[Math.floor(Math.random()*pool.length)],rarity:pickRarity(),time:Date.now()+Math.random()}));
+ collection.push(...fresh);total+=n;save();
+ $("results").className="grid";$("results").innerHTML=fresh.map(cardHTML).join("");
+ $("resultPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.querySelectorAll("[data-draw]").forEach(b=>b.addEventListener("click",()=>draw(Number(b.dataset.draw))));
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>{x.classList.toggle("active",x===b);x.classList.toggle("secondary",x!==b);});
+ ["gacha","collection","rates"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));
+ if(b.dataset.tab==="collection")renderCollection();
+}));
+function renderCollection(){
+ if(!collection.length){$("collectionList").className="empty";$("collectionList").textContent="まだカードがないよ！ガチャを引いて集めよう♡";return;}
+ $("collectionList").className="grid";$("collectionList").innerHTML=[...collection].reverse().map(cardHTML).join("");
+}
+$("clearResult").addEventListener("click",()=>{$("results").className="empty";$("results").textContent="ガチャを引くとここに結果が表示されるよ！";});
+$("reset").addEventListener("click",()=>{if(confirm("コレクションと累計回数をすべて消去する？")){total=0;collection=[];save();renderCollection();}});
+updateStats();
+</script>
+</body>
+</html>
